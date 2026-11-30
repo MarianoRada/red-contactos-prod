@@ -1,0 +1,145 @@
+name: Backup Cloudflare D1
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-d1-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Export red-contactos-db
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Export, validate, hash and encrypt D1
+        id: export
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+
+          if [[ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]]; then
+            echo "Missing GitHub Actions variable: CLOUDFLARE_ACCOUNT_ID" >&2
+            exit 1
+          fi
+
+          if [[ -z "${CLOUDFLARE_API_TOKEN:-}" ]]; then
+            echo "Missing GitHub Actions secret: CLOUDFLARE_API_TOKEN" >&2
+            exit 1
+          fi
+
+          if [[ -z "${BACKUP_ENCRYPTION_KEY:-}" ]]; then
+            echo "Missing GitHub Actions secret: BACKUP_ENCRYPTION_KEY" >&2
+            exit 1
+          fi
+
+          backup_date="$(date -u +%Y%m%dT%H%M%SZ)"
+          backup_dir="backup-output"
+          backup_file="${backup_dir}/red-contactos-db-${backup_date}.sql"
+          encrypted_file="${backup_file}.gpg"
+          manifest_file="${backup_dir}/red-contactos-db-${backup_date}.json"
+
+          rm -rf "$backup_dir"
+          mkdir -p "$backup_dir"
+
+          npx wrangler d1 export red-contactos-db \
+            --remote \
+            --output "$backup_file"
+
+          if [[ ! -s "$backup_file" ]]; then
+            echo "D1 export is missing or empty" >&2
+            exit 1
+          fi
+
+          if ! grep -Eiq 'CREATE TABLE|CREATE INDEX|INSERT INTO|PRAGMA|BEGIN' "$backup_file"; then
+            echo "D1 export does not look like a SQL dump" >&2
+            exit 1
+          fi
+
+          if ! grep -Eiq 'records' "$backup_file" || ! grep -Eiq 'relationships' "$backup_file"; then
+            echo "D1 export is missing expected application tables" >&2
+            exit 1
+          fi
+
+          plaintext_size="$(stat -c '%s' "$backup_file")"
+          plaintext_sha256="$(sha256sum "$backup_file" | awk '{print $1}')"
+
+          printf '%s' "$BACKUP_ENCRYPTION_KEY" | \
+            gpg --batch \
+              --yes \
+              --pinentry-mode loopback \
+              --passphrase-fd 0 \
+              --symmetric \
+              --cipher-algo AES256 \
+              --output "$encrypted_file" \
+              "$backup_file"
+
+          encrypted_size="$(stat -c '%s' "$encrypted_file")"
+          encrypted_sha256="$(sha256sum "$encrypted_file" | awk '{print $1}')"
+
+          if [[ "$encrypted_size" -le 0 ]]; then
+            echo "Encrypted backup is empty" >&2
+            exit 1
+          fi
+
+          printf '%s\n' \
+            '{' \
+            "  \"status\": \"complete\"," \
+            "  \"database\": \"red-contactos-db\"," \
+            "  \"exported_at_utc\": \"${backup_date}\"," \
+            "  \"sql_file\": \"$(basename "$backup_file")\"," \
+            "  \"encrypted_file\": \"$(basename "$encrypted_file")\"," \
+            "  \"plaintext_size_bytes\": ${plaintext_size}," \
+            "  \"plaintext_sha256\": \"${plaintext_sha256}\"," \
+            "  \"encrypted_size_bytes\": ${encrypted_size}," \
+            "  \"encrypted_sha256\": \"${encrypted_sha256}\"" \
+            '}' > "$manifest_file"
+
+          rm -f "$backup_file"
+
+          {
+            echo "backup_date=${backup_date}"
+            echo "encrypted_file=${encrypted_file}"
+            echo "manifest_file=${manifest_file}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Upload encrypted backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: d1-backup-${{ steps.export.outputs.backup_date }}
+          path: |
+            ${{ steps.export.outputs.encrypted_file }}
+            ${{ steps.export.outputs.manifest_file }}
+          if-no-files-found: error
+          retention-days: 90
+          compression-level: 0
+
+      - name: Remove temporary backup files
+        if: always()
+        shell: bash
+        run: rm -rf backup-output

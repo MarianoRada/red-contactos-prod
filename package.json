@@ -1,0 +1,35 @@
+{
+  "name": "red-contactos",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "test:auth": "node tests/auth-integration.mjs",
+    "test:import": "node tests/import-integration.mjs",
+    "test:import-references": "node --experimental-strip-types tests/import-references.mjs",
+    "test:relationship-pairs": "node --experimental-strip-types tests/relationship-pairs.mjs",
+    "test:record-modal": "node --experimental-strip-types tests/record-modal.mjs",
+    "test:undirected-migration": "node --experimental-sqlite tests/undirected-migration.mjs",
+    "test:bulk-counters": "node --experimental-strip-types tests/bulk-import-counters.mjs",
+    "test:bulk-animation": "node --experimental-strip-types --input-type=module -e \"await import('./tests/bulk-import-animation.mjs')\""
+  },
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "papaparse": "^5.7.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261007.1",
+    "@types/papaparse": "^5.5.2",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "~5.6.2",
+    "vite": "^6.0.5",
+    "wrangler": "^4.148.0"
+  }
+}
