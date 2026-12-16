@@ -219,18 +219,8 @@ export default function App() {
       return filteredByType;
     }
 
-    const nameMatches = filteredByType.filter((record) =>
-      record.name.toLocaleLowerCase().includes(normalizedQuery)
-    );
-
-    if (nameMatches.length > 0) {
-      return nameMatches;
-    }
-
     return filteredByType.filter((record) =>
-      `${record.description} ${record.location || ''}`
-        .toLocaleLowerCase()
-        .includes(normalizedQuery)
+      record.name.toLocaleLowerCase().includes(normalizedQuery)
     );
   }, [data.records, filter, query]);
 
