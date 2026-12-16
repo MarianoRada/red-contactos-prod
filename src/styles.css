@@ -2094,11 +2094,15 @@ select:focus-visible {
 }
 
 .graph-wrap.pan-ready .graph {
-  cursor: grab;
+  cursor: default;
   touch-action: none;
 }
 
 .graph-wrap.map-panning .graph {
+  cursor: grabbing;
+}
+
+.graph-stage.map-panning .graph {
   cursor: grabbing;
 }
 
