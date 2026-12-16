@@ -2164,14 +2164,14 @@ select:focus-visible {
 }
 
 .info-modal h2 {
-  max-width: 19ch;
+  max-width: 860px;
   margin: 0 auto;
   padding: 0 56px;
   color: #fff;
   text-align: center;
-  font-size: clamp(48px, 7vw, 104px);
-  line-height: .98;
-  letter-spacing: -.045em;
+  font-size: 20px;
+  line-height: 1.5;
+  letter-spacing: 0;
   font-family: var(--font-heading);
   font-weight: 700;
 }
@@ -2211,16 +2211,22 @@ select:focus-visible {
 .info-modal-content p {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: clamp(15px, 1.35vw, 20px);
-  line-height: 1.75;
+  font-size: 20px;
+  line-height: 1.5;
+  margin-top: 24px;
 }
 
 .info-modal-content .info-modal-subtitle {
   margin-top: 0;
   color: #fff;
-  font-size: clamp(13px, 1.15vw, 18px);
-  line-height: 1.4;
+  font-size: 20px;
+  line-height: 1.5;
   text-align: center;
+}
+
+.info-modal-content .info-modal-signature {
+  color: #fff;
+  font-weight: 700;
 }
 
 .edge-label {

@@ -261,7 +261,22 @@ export default function InfoModal({ onClose }: InfoModalProps) {
       <InfoModalScrollbar />
       <div className="info-modal-content">
         <p className="info-modal-subtitle">
-          *personas, entidades y ecosistemas validados.
+          * personas, entidades y ecosistemas validados.
+        </p>
+        <p>
+          El poder de los vínculos de confianza recrea una trama que permite que las cosas sucedan.
+        </p>
+        <p>
+          Los vínculos maduros se gestionan con respeto y reciprocidad para poder activarlos sin protocolos.
+        </p>
+        <p>
+          No sos valioso por los títulos que tenés en el CV, sos valioso por los vínculos activos que están dispuestos a colaborar.
+        </p>
+        <p>
+          Mi nuevo CV será este universo de vínculos curados para compartir con quien conjugue bien el verbo colaborar para solucionar grandes problemas de los seres humanos.
+        </p>
+        <p className="info-modal-signature">
+          SINERGIA CIRCULAR&nbsp; + &nbsp;SUSTENTAR VALOR&nbsp; + &nbsp;AIRE IBEROAMÉRICA&nbsp; + &nbsp;ACADEMIA&nbsp; + &nbsp;TENIS&nbsp; + &nbsp;MENTORING
         </p>
       </div>
     </Modal>
