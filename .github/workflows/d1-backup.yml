@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   backup:
-    name: Export red-contactos-db
+    name: Export red-contactos-prod
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -67,7 +67,7 @@ jobs:
           rm -rf "$backup_dir"
           mkdir -p "$backup_dir"
 
-          npx wrangler d1 export red-contactos-db \
+          npx wrangler d1 export red-contactos-prod \
             --remote \
             --output "$backup_file"
 
@@ -110,7 +110,7 @@ jobs:
           printf '%s\n' \
             '{' \
             "  \"status\": \"complete\"," \
-            "  \"database\": \"red-contactos-db\"," \
+            "  \"database\": \"red-contactos-prod\"," \
             "  \"exported_at_utc\": \"${backup_date}\"," \
             "  \"sql_file\": \"$(basename "$backup_file")\"," \
             "  \"encrypted_file\": \"$(basename "$encrypted_file")\"," \

@@ -6,8 +6,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "red-contactos-prod-db",
-      "database_id": "10b8dad8-0609-4e34-aa12-686fdc961068"
+      "database_name": "red-contactos-prod",
+      "database_id": "2570bd54-9649-4629-b253-31cd24733c3b"
     }
   ]
 }
