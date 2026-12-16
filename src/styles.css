@@ -2349,7 +2349,7 @@ select:focus-visible {
 @media (max-width: 760px) {
   .floating-search-button {
     right: max(14px, env(safe-area-inset-right));
-    bottom: max(14px, env(safe-area-inset-bottom));
+    bottom: max(52px, calc(env(safe-area-inset-bottom) + 44px));
   }
 
   .node-search-modal {
@@ -2489,7 +2489,7 @@ select:focus-visible {
   }
 
   .graph-stage .zoom-controls {
-    top: max(12px, calc(env(safe-area-inset-top) + 2px));
+    top: max(64px, calc(env(safe-area-inset-top) + 56px));
     right: max(12px, env(safe-area-inset-right));
     transform: none;
     gap: 4px;
@@ -2647,7 +2647,7 @@ select:focus-visible {
   }
 
   .graph-stage .zoom-controls {
-    top: max(8px, env(safe-area-inset-top));
+    top: max(64px, calc(env(safe-area-inset-top) + 56px));
   }
 
   .graph-canvas-viewport {
