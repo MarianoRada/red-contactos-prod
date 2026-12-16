@@ -537,7 +537,7 @@ export default function App() {
         leftOpen ? 'left-open' : 'left-closed'
       } ${
         rightOpen ? 'right-open' : 'right-closed'
-      }`}
+      } ${searchOpen ? 'search-open' : ''}`}
     >
       {error && (
         <div className="app-error" role="alert">

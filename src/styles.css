@@ -2726,12 +2726,17 @@ select:focus-visible {
     transform: translateX(32px);
   }
 
+  .app-shell.search-open .sidebar {
+    display: none;
+  }
+
   .graph-stage .info-tool {
     left: max(8px, env(safe-area-inset-left));
     transform: none;
   }
 
-  .modal-backdrop:has(.info-modal) {
+  .modal-backdrop:has(.info-modal),
+  .modal-backdrop:has(.node-search-modal) {
     z-index: 40;
     overflow: hidden;
   }
