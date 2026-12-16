@@ -3206,6 +3206,38 @@ function NetworkGraph({
     });
   };
 
+  useEffect(() => {
+    const stage = graphStageRef.current;
+
+    if (!stage) {
+      return;
+    }
+
+    const handleTrackpadPinch = (event: globalThis.WheelEvent) => {
+      if (intro || !event.ctrlKey) {
+        return;
+      }
+
+      event.preventDefault();
+      event.stopPropagation();
+
+      scheduleZoomAt(
+        event.clientX,
+        event.clientY,
+        event.deltaY < 0 ? 1.18 : 0.85
+      );
+    };
+
+    stage.addEventListener('wheel', handleTrackpadPinch, {
+      capture: true,
+      passive: false,
+    });
+
+    return () => {
+      stage.removeEventListener('wheel', handleTrackpadPinch, true);
+    };
+  }, [intro]);
+
   const handleWheel = (event: WheelEvent<SVGSVGElement>) => {
     if (intro) {
       return;
