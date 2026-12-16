@@ -209,17 +209,30 @@ export default function App() {
     (record) => record.id === selectedId
   );
 
-  const shown = useMemo(
-    () =>
-      data.records.filter(
-        (record) =>
-          (filter === 'all' || record.type === filter) &&
-          `${record.name} ${record.description} ${record.location || ''}`
-            .toLowerCase()
-            .includes(query.toLowerCase())
-      ),
-    [data.records, filter, query]
-  );
+  const shown = useMemo(() => {
+    const normalizedQuery = query.trim().toLocaleLowerCase();
+    const filteredByType = data.records.filter(
+      (record) => filter === 'all' || record.type === filter
+    );
+
+    if (!normalizedQuery) {
+      return filteredByType;
+    }
+
+    const nameMatches = filteredByType.filter((record) =>
+      record.name.toLocaleLowerCase().includes(normalizedQuery)
+    );
+
+    if (nameMatches.length > 0) {
+      return nameMatches;
+    }
+
+    return filteredByType.filter((record) =>
+      `${record.description} ${record.location || ''}`
+        .toLocaleLowerCase()
+        .includes(normalizedQuery)
+    );
+  }, [data.records, filter, query]);
 
   // ==========================================
   // RECORDS
