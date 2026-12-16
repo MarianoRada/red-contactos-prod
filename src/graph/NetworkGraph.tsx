@@ -9,7 +9,6 @@ import {
 } from 'react';
 import type { MouseEvent, PointerEvent, WheelEvent } from 'react';
 import {
-  Search,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
@@ -112,8 +111,6 @@ type TouchGestureState = {
   pinchStartScreenMatrix?: DOMMatrix;
   pinchStartViewBox?: ViewBox;
 };
-
-type ZoomDirection = 'in' | 'out';
 
 const INTRO_MS = 6200;
 const INTRO_GROWTH_MS = 2000;
@@ -1370,10 +1367,7 @@ function NetworkGraph({
   const positionSaveVersionsRef = useRef<Map<string, number>>(
     new Map()
   );
-  const [zoomMode, setZoomMode] = useState(false);
   const [panReady, setPanReady] = useState(false);
-  const [zoomDirection, setZoomDirection] =
-    useState<ZoomDirection>('in');
   const [infoOpen, setInfoOpen] = useState(false);
   const viewBoxRef = useRef<ViewBox>({
     x: 0,
@@ -1412,16 +1406,6 @@ function NetworkGraph({
       );
     };
   }, []);
-
-  useEffect(() => {
-    if (!isMobileTouchLayout || !zoomMode) {
-      return;
-    }
-
-    setZoomMode(false);
-    setPanReady(false);
-    setZoomDirection('in');
-  }, [isMobileTouchLayout, zoomMode]);
 
   useLayoutEffect(() => {
     const header = graphHeaderRef.current;
@@ -2715,6 +2699,7 @@ function NetworkGraph({
 
   const applyTouchViewBox = (next: ViewBox) => {
     viewBoxRef.current = next;
+    setPanReady(next.scale > MIN_ZOOM);
     svgRef.current?.setAttribute(
       'viewBox',
       `${next.x} ${next.y} ${next.width} ${next.height}`
@@ -3067,7 +3052,6 @@ function NetworkGraph({
 
     if (
       intro ||
-      zoomMode ||
       viewBoxRef.current.scale <= MIN_ZOOM
     ) {
       return;
@@ -3172,6 +3156,7 @@ function NetworkGraph({
     };
 
     viewBoxRef.current = next;
+    setPanReady(next.scale > MIN_ZOOM);
     svgRef.current?.setAttribute(
       'viewBox',
       `${next.x} ${next.y} ${next.width} ${next.height}`
@@ -3222,7 +3207,7 @@ function NetworkGraph({
   };
 
   const handleWheel = (event: WheelEvent<SVGSVGElement>) => {
-    if (!zoomMode) {
+    if (intro) {
       return;
     }
 
@@ -3234,24 +3219,17 @@ function NetworkGraph({
     );
   };
 
-  const handleZoomClick = (
-    event: MouseEvent<SVGSVGElement>
-  ) => {
-    if (!zoomMode) {
+  const zoomFromControl = (factor: number) => {
+    const viewport = graphCanvasViewportRef.current;
+    if (!viewport) {
       return;
     }
 
-    const target = event.target;
-
-    if (target instanceof Element && target.closest('.node')) {
-      return;
-    }
-
-    event.preventDefault();
+    const bounds = viewport.getBoundingClientRect();
     zoomAt(
-      event.clientX,
-      event.clientY,
-      zoomDirection === 'in' ? 1.35 : 0.74
+      bounds.left + bounds.width / 2,
+      bounds.top + bounds.height / 2,
+      factor
     );
   };
 
@@ -3275,17 +3253,6 @@ function NetworkGraph({
         relationIndex.neighborsByNode
       )
     ) {
-      return;
-    }
-
-    if (zoomMode) {
-      event.preventDefault();
-      event.stopPropagation();
-      zoomAt(
-        event.clientX,
-        event.clientY,
-        zoomDirection === 'in' ? 1.35 : 0.74
-      );
       return;
     }
 
@@ -3584,10 +3551,6 @@ function NetworkGraph({
   ) => {
     event.stopPropagation();
 
-    if (zoomMode) {
-      return;
-    }
-
     if (suppressClickRef.current) {
       suppressClickRef.current = false;
       return;
@@ -3739,11 +3702,6 @@ function NetworkGraph({
   const handleGraphClick = (
     event: MouseEvent<SVGSVGElement>
   ) => {
-    if (zoomMode) {
-      handleZoomClick(event);
-      return;
-    }
-
     if (suppressClickRef.current) {
       suppressClickRef.current = false;
       return;
@@ -3815,11 +3773,7 @@ function NetworkGraph({
     >
       <div
         ref={graphStageRef}
-        className={`graph-stage ${zoomMode ? 'zoom-mode' : ''} ${
-          zoomMode && zoomDirection === 'out'
-            ? 'zoom-out-mode'
-            : ''
-        }`}
+        className="graph-stage"
       >
 
         <header ref={graphHeaderRef} className="graph-header">
@@ -3854,68 +3808,24 @@ function NetworkGraph({
           </button>
 
           <div className="zoom-controls">
-            {!isMobileTouchLayout && (
-              <button
-                className={`zoom-tool zoom-primary ${zoomMode ? 'active' : ''}`}
-                type="button"
-                aria-label={zoomMode ? 'Volver al cursor normal' : 'Activar lupa'}
-                aria-pressed={zoomMode}
-                title={zoomMode ? 'Volver al cursor normal' : 'Activar lupa'}
-                onClick={() => {
-                  const nextValue = !zoomMode;
-                  setZoomMode(nextValue);
-                  setPanReady(
-                    !nextValue &&
-                    viewBoxRef.current.scale > MIN_ZOOM
-                  );
-                  setZoomDirection('in');
-                }}
-              >
-                {zoomMode ? (
-                  <svg
-                    className="cursor-symbol"
-                    viewBox="0 0 32 36"
-                    aria-hidden="true"
-                    focusable="false"
-                  >
-                    <path
-                      d="M5 2 29 14 18 16 25 29 20 32 13 18 7 25Z"
-                      fill="currentColor"
-                    />
-                  </svg>
-                ) : (
-                  <Search size={32} strokeWidth={2} aria-hidden="true" />
-                )}
-              </button>
-            )}
-
-            {!isMobileTouchLayout && zoomMode && (
-              <button
-                className="zoom-tool zoom-direction"
-                type="button"
-                aria-label={
-                  zoomDirection === 'in'
-                    ? 'Activar modo alejar'
-                    : 'Activar modo acercar'
-                }
-                title={
-                  zoomDirection === 'in'
-                    ? 'Cambiar a modo alejar'
-                    : 'Cambiar a modo acercar'
-                }
-                onClick={() =>
-                  setZoomDirection((value) =>
-                    value === 'in' ? 'out' : 'in'
-                  )
-                }
-              >
-                {zoomDirection === 'in' ? (
-                  <ZoomOut size={32} strokeWidth={2} />
-                ) : (
-                  <ZoomIn size={32} strokeWidth={2} />
-                )}
-              </button>
-            )}
+            <button
+              className="zoom-tool"
+              type="button"
+              aria-label="Acercar mapa"
+              title="Acercar mapa"
+              onClick={() => zoomFromControl(1.35)}
+            >
+              <ZoomIn size={25} strokeWidth={2.2} aria-hidden="true" />
+            </button>
+            <button
+              className="zoom-tool"
+              type="button"
+              aria-label="Alejar mapa"
+              title="Alejar mapa"
+              onClick={() => zoomFromControl(0.74)}
+            >
+              <ZoomOut size={25} strokeWidth={2.2} aria-hidden="true" />
+            </button>
           </div>
         </header>
 

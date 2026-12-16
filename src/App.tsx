@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Search } from 'lucide-react';
 
 import Sidebar from './components/Sidebar';
 import DetailsPanel from './components/DetailsPanel';
@@ -7,6 +8,7 @@ import RecordModal from './components/RecordModal';
 import RelationshipModal from './components/RelationshipModal';
 import BulkImportModal from './components/BulkImportModal';
 import LoginModal from './components/LoginModal';
+import NodeSearchModal from './components/NodeSearchModal';
 
 import {
   ApiError,
@@ -66,6 +68,7 @@ export default function App() {
     csrfToken: '',
   });
   const [loginOpen, setLoginOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const [selectedId, setSelectedId] = useState<string>();
   const [query, setQuery] = useState('');
@@ -572,6 +575,33 @@ export default function App() {
         onPositionChange={handlePositionChange}
         onPositionSaveError={handlePositionSaveError}
       />
+
+      <button
+        className="floating-search-button"
+        type="button"
+        aria-label="Buscar nodos"
+        title="Buscar nodos"
+        onClick={() => setSearchOpen(true)}
+      >
+        <Search size={24} strokeWidth={2} aria-hidden="true" />
+      </button>
+
+      {searchOpen && (
+        <NodeSearchModal
+          records={shown}
+          nodeCount={data.records.length}
+          selectedId={selectedId}
+          query={query}
+          setQuery={setQuery}
+          filter={filter}
+          setFilter={setFilter}
+          onSelect={(id) => {
+            setSelectedId(id);
+            setSearchOpen(false);
+          }}
+          onClose={() => setSearchOpen(false)}
+        />
+      )}
 
       <DetailsPanel
         open={rightOpen}
