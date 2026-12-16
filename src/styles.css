@@ -2204,6 +2204,7 @@ select:focus-visible {
 .info-modal-content {
   max-width: 860px;
   margin: 0 auto;
+  padding-inline: 56px;
   padding-bottom: 10vh;
   text-align: center;
 }
@@ -2753,7 +2754,7 @@ select:focus-visible {
 
   .info-modal-content {
     max-width: 100%;
-    padding-inline: 0;
+    padding-inline: clamp(12px, 4vw, 24px);
   }
 
   .panel-reopen.left {
