@@ -2168,8 +2168,8 @@ select:focus-visible {
   margin: 0 auto;
   padding: 0 56px;
   color: #fff;
-  text-align: center;
-  font-size: 30px;
+  text-align: left;
+  font-size: 40px;
   line-height: 1.5;
   letter-spacing: 0;
   font-family: var(--font-heading);
@@ -2227,6 +2227,16 @@ select:focus-visible {
 .info-modal-content .info-modal-signature {
   color: #fff;
   font-weight: 700;
+}
+
+.info-modal-content {
+  text-align: left;
+}
+
+.info-modal-content p,
+.info-modal-content .info-modal-subtitle {
+  font-size: 40px;
+  text-align: left;
 }
 
 .edge-label {
