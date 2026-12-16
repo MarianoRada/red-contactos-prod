@@ -13,7 +13,7 @@ export default function LoginModal({
   onClose,
   onSuccess,
 }: LoginModalProps) {
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string>();
   const [submitting, setSubmitting] = useState(false);
@@ -24,7 +24,7 @@ export default function LoginModal({
     setSubmitting(true);
 
     try {
-      const result = await loginAdmin(email, password);
+      const result = await loginAdmin(username, password);
       onSuccess({
         authenticated: true,
         user: result.user,
@@ -62,12 +62,12 @@ export default function LoginModal({
         </p>
 
         <label>
-          Email
+          Usuario
           <input
-            type="email"
+            type="text"
             autoComplete="username"
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
             disabled={submitting}
             required
             autoFocus

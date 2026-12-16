@@ -6,6 +6,7 @@ export interface AuthEnv {
 
 type AuthUserRow = {
   id: string;
+  username: string | null;
   email: string;
   role: 'admin';
   password_hash: string;
@@ -19,11 +20,13 @@ type SessionRow = {
   csrf_hash: string;
   expires_at: string;
   user_id: string;
+  username: string | null;
   email: string;
   role: 'admin';
 };
 
 type LoginBody = {
+  username?: unknown;
   email?: unknown;
   password?: unknown;
 };
@@ -285,6 +288,16 @@ function normalizeEmail(value: unknown) {
   return typeof value === 'string' ? value.trim().toLowerCase() : '';
 }
 
+function normalizeUsername(value: unknown) {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+function validUsername(username: string) {
+  return username.length >= 3 &&
+    username.length <= 64 &&
+    /^[A-Za-z0-9._-]+$/.test(username);
+}
+
 function validEmail(email: string) {
   return email.length <= 320 && EMAIL_PATTERN.test(email);
 }
@@ -346,6 +359,7 @@ async function getSession(db: D1Database, request: Request) {
         s.csrf_hash,
         s.expires_at,
         u.id AS user_id,
+        u.username,
         u.email,
         u.role
       FROM admin_sessions s
@@ -409,6 +423,7 @@ function csrfCookie(request: Request, token: string) {
 function authUser(session: SessionRow) {
   return {
     id: session.user_id,
+    username: session.username,
     email: session.email,
     role: session.role,
   } as const;
@@ -437,8 +452,8 @@ async function sessionResponse(request: Request, env: AuthEnv) {
   return withCookies(response, cookies);
 }
 
-async function loginRateKey(email: string) {
-  return sha256(`login:${email}`);
+async function loginRateKey(identifier: string) {
+  return sha256(`login:${identifier.toLowerCase()}`);
 }
 
 async function rateLimitStatus(db: D1Database, rateKey: string) {
@@ -562,14 +577,20 @@ async function handleLogin(request: Request, env: AuthEnv) {
     return json({ error: 'invalid_json', message: 'JSON inválido.' }, 400);
   }
 
+  const username = normalizeUsername(body.username);
   const email = normalizeEmail(body.email);
   const password = body.password;
 
-  if (!validEmail(email) || typeof password !== 'string' || password.length > MAX_PASSWORD_LENGTH) {
+  if (
+    (!validUsername(username) && !validEmail(email)) ||
+    typeof password !== 'string' ||
+    password.length > MAX_PASSWORD_LENGTH
+  ) {
     return invalidCredentialsResponse();
   }
 
-  const rateKey = await loginRateKey(email);
+  const identifier = validUsername(username) ? username : email;
+  const rateKey = await loginRateKey(identifier);
   const rate = await rateLimitStatus(env.DB, rateKey);
   if (rate.blocked) {
     return json(
@@ -586,6 +607,7 @@ async function handleLogin(request: Request, env: AuthEnv) {
     .prepare(`
       SELECT
         id,
+        username,
         email,
         role,
         password_hash,
@@ -593,10 +615,13 @@ async function handleLogin(request: Request, env: AuthEnv) {
         password_iterations,
         password_algorithm
       FROM admin_users
-      WHERE email = ?
+      WHERE (
+        (username IS NOT NULL AND username = ? COLLATE NOCASE)
+        OR email = ?
+      )
         AND is_active = 1
     `)
-    .bind(email)
+    .bind(username, email)
     .first<AuthUserRow>();
   const passwordMatches = await verifyPassword(password, user);
 
@@ -640,6 +665,7 @@ async function handleLogin(request: Request, env: AuthEnv) {
       authenticated: true,
       user: {
         id: user!.id,
+        username: user!.username,
         email: user!.email,
         role: user!.role,
       },
@@ -725,8 +751,10 @@ async function bootstrapAdmin(request: Request, env: AuthEnv) {
     return json({ error: 'invalid_json', message: 'JSON inválido.' }, 400);
   }
 
+  const requestedUsername = normalizeUsername(body.username);
   const email = normalizeEmail(body.email);
-  if (!validEmail(email) || !validPassword(body.password)) {
+  const username = requestedUsername || email.split('@')[0];
+  if (!validUsername(username) || !validPassword(body.password)) {
     return json(
       {
         error: 'invalid_admin_data',
@@ -750,6 +778,7 @@ async function bootstrapAdmin(request: Request, env: AuthEnv) {
       .prepare(`
         INSERT INTO admin_users (
           id,
+          username,
           email,
           password_hash,
           password_salt,
@@ -757,7 +786,7 @@ async function bootstrapAdmin(request: Request, env: AuthEnv) {
           password_algorithm,
           role
         )
-        SELECT ?, ?, ?, ?, ?, ?, 'admin'
+        SELECT ?, ?, ?, ?, ?, ?, ?, 'admin'
         WHERE (SELECT used_at FROM auth_bootstrap WHERE id = 1) = ?
           AND NOT EXISTS (
             SELECT 1 FROM admin_users WHERE is_active = 1
@@ -765,6 +794,7 @@ async function bootstrapAdmin(request: Request, env: AuthEnv) {
       `)
       .bind(
         crypto.randomUUID(),
+        username,
         email,
         passwordRecord.hash,
         passwordRecord.salt,
@@ -817,8 +847,9 @@ async function resetAdminPassword(request: Request, env: AuthEnv) {
     return json({ error: 'invalid_json', message: 'JSON inválido.' }, 400);
   }
 
+  const username = normalizeUsername(body.username);
   const email = normalizeEmail(body.email);
-  if (!validEmail(email) || !validPassword(body.password)) {
+  if ((!validUsername(username) && !validEmail(email)) || !validPassword(body.password)) {
     return json(
       {
         error: 'invalid_admin_data',
@@ -829,8 +860,16 @@ async function resetAdminPassword(request: Request, env: AuthEnv) {
   }
 
   const user = await env.DB
-    .prepare('SELECT id FROM admin_users WHERE email = ? AND is_active = 1')
-    .bind(email)
+    .prepare(`
+      SELECT id
+      FROM admin_users
+      WHERE (
+        (username IS NOT NULL AND username = ? COLLATE NOCASE)
+        OR email = ?
+      )
+        AND is_active = 1
+    `)
+    .bind(username, email)
     .first<{ id: string }>();
 
   if (!user) {

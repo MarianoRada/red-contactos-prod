@@ -220,14 +220,14 @@ export async function getAuthSession(): Promise<AuthSession> {
 }
 
 export async function loginAdmin(
-  email: string,
+  username: string,
   password: string
 ): Promise<{ user: AuthUser; csrfToken: string }> {
   const result = await request<{ user: AuthUser; csrfToken: string }>(
     '/api/auth/login',
     {
       method: 'POST',
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ username, password }),
     }
   );
 

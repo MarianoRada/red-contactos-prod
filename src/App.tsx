@@ -555,7 +555,7 @@ export default function App() {
 
         isAdmin={isAdmin}
         authLoading={authLoading}
-        adminEmail={authSession.user?.email}
+        adminEmail={authSession.user?.username ?? undefined}
         onLogin={() => setLoginOpen(true)}
         onLogout={() => void handleLogout()}
       />
