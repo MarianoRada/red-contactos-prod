@@ -159,7 +159,7 @@ select:focus-visible {
 .graph-title h1 {
   margin: 0;
   font-size: clamp(30px, 3.2vw, 56px);
-  font-family: var(--font-heading);
+  font-family: 'Montserrat', sans-serif;
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -.02em;
