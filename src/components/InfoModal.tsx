@@ -276,7 +276,7 @@ export default function InfoModal({ onClose }: InfoModalProps) {
           Mi nuevo CV será este universo de vínculos curados para compartir con quien conjugue bien el verbo colaborar para solucionar grandes problemas de los seres humanos.
         </p>
         <p className="info-modal-signature">
-          SINERGIA CIRCULAR&nbsp; + &nbsp;SUSTENTAR VALOR&nbsp; + &nbsp;AIRE IBEROAMÉRICA&nbsp; + &nbsp;ACADEMIA&nbsp; + &nbsp;TENIS&nbsp; + &nbsp;MENTORING
+          SINERGIA CIRCULAR + SUSTENTAR VALOR + AIRE IBEROAMÉRICA + ACADEMIA + TENIS + MENTORING
         </p>
       </div>
     </Modal>

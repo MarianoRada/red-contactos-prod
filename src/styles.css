@@ -2227,6 +2227,7 @@ select:focus-visible {
 
 .info-modal-content .info-modal-signature {
   color: #fff;
+  font-size: 30px;
   font-weight: 700;
 }
 
