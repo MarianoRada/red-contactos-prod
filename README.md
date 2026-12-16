@@ -1,6 +1,6 @@
-# Red de contactos — prototipo
+# Red de contactos — produccion
 
-Prototipo local de una herramienta para gestionar personas, organizaciones, instituciones y visualizar sus vínculos en una red interactiva.
+Herramienta para gestionar personas, organizaciones, instituciones y visualizar sus vínculos en una red interactiva.
 
 ## Requisitos
 - Node.js 18 o superior
