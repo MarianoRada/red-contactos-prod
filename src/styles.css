@@ -1984,33 +1984,36 @@ select:focus-visible {
   height: 48px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--color-border);
-  border-radius: 50%;
-  background: var(--color-surface-glass);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: var(--brand-burgundy);
-  box-shadow: 0 10px 28px color-mix(in srgb, var(--brand-burgundy) 18%, transparent);
-  backdrop-filter: blur(10px);
-  transition: color .2s, border-color .2s, background .2s, transform .2s;
+  box-shadow: none;
+  padding: 0;
+  transition: color .2s, opacity .2s, transform .2s;
 }
 
 .floating-search-button:hover {
-  border-color: var(--color-border-strong);
-  background: var(--color-surface-2);
+  opacity: .72;
   transform: translateY(-2px);
 }
 
 .zoom-tool {
   position: static;
-  width: 54px;
-  height: 38px;
+  width: 40px;
+  height: 36px;
   display: grid;
   place-items: center;
-  border: 1px solid var(--color-border);
-  border-radius: 9px;
-  background: var(--color-surface-glass);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   color: var(--brand-burgundy);
-  backdrop-filter: blur(10px);
-  transition: color .2s, border-color .2s, background .2s;
+  padding: 0;
+  transition: color .2s, opacity .2s;
+}
+
+.zoom-tool:hover {
+  opacity: .72;
 }
 
 .node-search-modal {
@@ -2061,8 +2064,8 @@ select:focus-visible {
 
 .zoom-tool:hover,
 .zoom-tool.active {
-  border-color: var(--color-border-strong);
-  background: var(--color-surface-glass);
+  border-color: transparent;
+  background: transparent;
   color: var(--brand-burgundy);
 }
 

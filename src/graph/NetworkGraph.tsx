@@ -9,8 +9,8 @@ import {
 } from 'react';
 import type { MouseEvent, PointerEvent, WheelEvent } from 'react';
 import {
-  ZoomIn,
-  ZoomOut,
+  Minus,
+  Plus,
 } from 'lucide-react';
 
 import type { ContactRecord, Relationship } from '../types/models';
@@ -3815,7 +3815,7 @@ function NetworkGraph({
               title="Acercar mapa"
               onClick={() => zoomFromControl(1.35)}
             >
-              <ZoomIn size={25} strokeWidth={2.2} aria-hidden="true" />
+              <Plus size={28} strokeWidth={2.2} aria-hidden="true" />
             </button>
             <button
               className="zoom-tool"
@@ -3824,7 +3824,7 @@ function NetworkGraph({
               title="Alejar mapa"
               onClick={() => zoomFromControl(0.74)}
             >
-              <ZoomOut size={25} strokeWidth={2.2} aria-hidden="true" />
+              <Minus size={28} strokeWidth={2.2} aria-hidden="true" />
             </button>
           </div>
         </header>
